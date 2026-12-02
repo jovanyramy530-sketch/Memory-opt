@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مرصد الذكاء الاصطناعي | المراجعة البشرية وأخطاء التوليد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-light: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.7;
+      scroll-behavior: smooth;
+    }
+
+    /* Navbar */
+    header {
+      background-color: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 5rem 1.5rem;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.2);
+      color: #7dd3fc;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      margin-bottom: 2rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.8rem 1.8rem;
+      border-radius: 0.6rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      max-width: 1100px;
+      margin: -2.5rem auto 3rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 0.85rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card h3 {
+      font-size: 2rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .stat-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Sections General */
+    section {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 3rem;
+    }
+
+    .section-header h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      color: var(--bg-dark);
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.65rem 1.2rem;
+      border-radius: 0.6rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Tracks Cards */
+    .tracks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .track-card {
+      background: #fff;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .track-card.hidden {
+      display: none;
+    }
+
+    .track-top {
+      background: #f1f5f9;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .track-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .track-num {
+      background: var(--primary);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .track-top h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--bg-dark);
+    }
+
+    .risk-tag {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .track-body {
+      padding: 2rem;
+    }
+
+    .track-desc {
+      margin-bottom: 1.5rem;
+      color: #334155;
+      font-size: 1.05rem;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .box-ai, .box-human {
+      padding: 1.4rem;
+      border-radius: 0.75rem;
+      border: 1px solid;
+    }
+
+    .box-ai {
+      background-color: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    .box-human {
+      background-color: var(--success-bg);
+      border-color: #a7f3d0;
+    }
+
+    .box-label {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .box-ai .box-label {
+      color: #b91c1c;
+    }
+
+    .box-human .box-label {
+      color: #047857;
+    }
+
+    .box-content {
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    .code-snippet {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.85rem;
+      border-radius: 0.5rem;
+      font-family: monospace;
+      direction: ltr;
+      text-align: left;
+      font-size: 0.85rem;
+      margin-top: 0.6rem;
+      overflow-x: auto;
+    }
+
+    .reviewer-action {
+      background: #eff6ff;
+      border-right: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .reviewer-action strong {
+      color: var(--primary);
+    }
+
+    /* Interactive Challenge */
+    .challenge-section {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-btn {
+      text-align: right;
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 1rem 1.25rem;
+      border-radius: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 1.2rem;
+      border-radius: 0.65rem;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+
+    /* Checklist */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .check-item {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .check-icon {
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-dark);
+      color: #94a3b8;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      margin-top: 3rem;
+    }
+
+    footer p {
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">مرصد <span>HITL</span></a>
+      <nav>
+        <ul>
+          <li><a href="#tracks">المسارات الخمسة</a></li>
+          <li><a href="#challenge">اختبر مهارتك</a></li>
+          <li><a href="#checklist">دليل المراجع</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-content">
+      <span class="badge">الإنسان في الحلقة • Human-in-the-Loop</span>
+      <h1>لماذا لا غنى عن المراجعة البشرية في عصر الذكاء الاصطناعي التوليدي؟</h1>
+      <p>
+        تنتج النماذج اللغوية والتوليدية محتوى بسرعة مذهلة، لكنها تفتقر إلى الإدراك الحقيقي والمسؤولية الأخلاقية. استكشف المسارات الخمسة لأبرز أخطاء التوليد وكيف يحوّلها التدخل البشري إلى مخرجات موثوقة.
+      </p>
+      <div class="hero-buttons">
+        <a href="#tracks" class="btn btn-primary">استكشف المسارات الخمسة</a>
+        <a href="#challenge" class="btn btn-outline">جرب محاكي اكتشاف الأخطاء</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>5 مسارات</h3>
+      <p>تصنيف شامل لأخطاء النماذج التوليدية</p>
+    </div>
+    <div class="stat-card">
+      <h3>%27 - %40</h3>
+      <p>نسبة الهلوسة في المراجع الأكاديمية غير المراجعة</p>
+    </div>
+    <div class="stat-card">
+      <h3>100%</h3>
+      <p>حتمية الإشراف البشري في القرارات الحرجة</p>
+    </div>
+  </div>
+
+  <!-- 5 Tracks Section -->
+  <section id="tracks">
+    <div class="section-header">
+      <h2>المسارات الخمسة لأخطاء التوليد والمراجعة البشرية</h2>
+      <p>اختر مساراً محدداً للتصفية أو تصفح جميع المسارات مع أمثلة تطبيقية توضح الفرق بين المخرج الآلي والتدخل البشري.</p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterTracks('all', this)">جميع المسارات (5)</button>
+      <button class="tab-btn" onclick="filterTracks('track1', this)">1. الهلوسة المعلوماتية</button>
+      <button class="tab-btn" onclick="filterTracks('track2', this)">2. التحيز والسياق الثقافي</button>
+      <button class="tab-btn" onclick="filterTracks('track3', this)">3. الأخطاء المنطقية والبرمجية</button>
+      <button class="tab-btn" onclick="filterTracks('track4', this)">4. الخصوصية والملكية</button>
+      <button class="tab-btn" onclick="filterTracks('track5', this)">5. غياب التعاطف والنبرة</button>
+    </div>
+
+    <div class="tracks-container">
+
+      <!-- Track 1 -->
+      <article class="track-card" data-track="track1">
+        <div class="track-top">
+          <div class="track-title-group">
+            <div class="track-num">1</div>
+            <h3>المسار الأول: الهلوسة المعلوماتية وتلفيق المصادر</h3>
+          </div>
+          <span class="risk-tag">خطورة عالية • تضليل معرفي</span>
+        </div>
+        <div class="track-body">
+          <p class="track-desc">
+            تعتمد النماذج التوليدية على التنبؤ الإحصائي بالكلمة التالية لا على قاعدة بيانات للحقائق؛ لذا قد تؤلف قوانين، أو دراسات علمية، أو أرقاماً تبدو مقنعة تماماً لكنها غير موجودة في الواقع.
+          </p>
+          <div class="comparison-grid">
+            <div class="box-ai">
+              <div class="box-label">❌ مخرج الذكاء الاصطناعي (قبل المراجعة)</div>
+              <div class="box-content">
+                "وفقاً للمادة (48 مكرر) من قانون العمل الرقمي لعام 2022، يحق للموظف عن بُعد المطالبة ببدل كهرباء وإنترنت بنسبة 25% من الراتب الأساسي تلقائياً، كما أيدت ذلك دراسة جامعة أكسفورد (تقرير سميث وآخرون، 2023)."
+              </div>
+            </div>
+            <div class="box-human">
+              <div class="box-label">✅ التدخل البشري (بعد المراجعة)</div>
+              <div class="box-content">
+                "لا توجد مادة باسم (48 مكرر) في قانون العمل المحلي، كما أن الدراسة المنسوبة لأكسفورد غير موجودة. الصحيح: يخضع تعويض مصاريف العمل عن بُعد للاتفاق التعاقدي المباشر بين الشركة والموظف حسب اللائحة الداخلية."
+              </div>
+            </div>
+          </div>
+          <div class="reviewer-action">
+            <strong>دور المراجع البشري:</strong> التحقق من كل رقم، تاريخ، مادة قانونية، أو رابط مرجعي عبر المصادر الرسمية الأولية، وحذف أي استشهاد لا يمكن إثبات وجوده.
+          </div>
+        </div>
+      </article>
+
+      <!-- Track 2 -->
+      <article class="track-card" data-track="track2">
+        <div class="track-top">
+          <div class="track-title-group">
+            <div class="track-num">2</div>
+            <h3>المسار الثاني: التحيز الخوارزمي وغياب السياق الثقافي</h3>
+          </div>
+          <span class="risk-tag">خطورة مجتمعية • إقصاء وتحيز</span>
+        </div>
+        <div class="track-body">
+          <p class="track-desc">
+            تتعلم النماذج من بيانات الإنترنت التاريخية التي تحمل تحيزات جندرية أو ثقافية أو جغرافية، كما تفشل أحياناً في فهم الفروق الدقيقة للهجات والعادات المحلية عند الترجمة أو صياغة الحملات.
+          </p>
+          <div class="comparison-grid">
+            <div class="box-ai">
+              <div class="box-label">❌ مخرج الذكاء الاصطناعي (قبل المراجعة)</div>
+              <div class="box-content">
+                ترجمة إعلان وظيفي تقني من الإنجليزية للعربية: "نبحث عن مهندس برمجيات قيادي يستطيع توجيه فريقه، وعلى المرشح أن يكون مستعداً للعمل في بيئة تنافسية." (تجاهل صيغة التأنيث تماماً، واستخدم تعبيرات ثقافية غير مألوفة محلياً).
+              </div>
+            </div>
+            <div class="box-human">
+              <div class="box-label">✅ التدخل البشري (بعد المراجعة)</div>
+              <div class="box-content">
+                توطين النص (Localization): "نبحث عن قائد/ة لفريق هندسة البرمجيات يتمتع بمهارات التوجيه وبناء فرق العمل المتعاونة..." مع مراعاة الشمولية اللغوية وتكييف المصطلحات لتناسب سوق العمل المستهدف.
+              </div>
+            </div>
+          </div>
+          <div class="reviewer-action">
+            <strong>دور المراجع البشري:</strong> فحص اللغة بحثاً عن الصور النمطية، وضمان التوطين الثقافي والديني والاجتماعي للمحتوى بدلاً من الاكتفاء بالترجمة الحرفية.
+          </div>
+        </div>
+      </article>
+
+      <!-- Track 3 -->
+      <article class="track-card" data-track="track3">
+        <div class="track-top">
+          <div class="track-title-group">
+            <div class="track-num">3</div>
+            <h3>المسار الثالث: الأخطاء المنطقية والبرمجية الدقيقة</h3>
+          </div>
+          <span class="risk-tag">خطورة تقنية • ثغرات وأعطال</span>
+        </div>
+        <div class="track-body">
+          <p class="track-desc">
+            يكتب الذكاء الاصطناعي أكواداً برمجية نظيفة الشكل وسريعة التنفيذ، لكنها قد تخفي ثغرات أمنية (مثل حقن قواعد البيانات) أو أخطاء في الحالات الحدية (Edge Cases) والعمليات الحسابية المركبة.
+          </p>
+          <div class="comparison-grid">
+            <div class="box-ai">
+              <div class="box-label">❌ مخرج الذكاء الاصطناعي (كود غير آمن)</div>
+              <div class="box-content">
+                دالة للبحث عن مستخدم في قاعدة البيانات تمرر مدخلات المستخدم مباشرة داخل النص البرمجي، مما يفتح الباب لهجمات SQL Injection:
+                <div class="code-snippet">query = f"SELECT * FROM users WHERE email = '{user_input}'"</div>
+              </div>
+            </div>
+            <div class="box-human">
+              <div class="box-label">✅ التدخل البشري (كود محصّن أمنياً)</div>
+              <div class="box-content">
+                استبدال الدمج النصي بالاستعلامات المعلمية (Parameterized Queries) لعزل البيانات عن الأوامر البرمجية:
+                <div class="code-snippet">cursor.execute("SELECT * FROM users WHERE email = %s", (user_input,))</div>
+              </div>
+            </div>
+          </div>
+          <div class="reviewer-action">
+            <strong>دور المراجع البشري:</strong> إجراء مراجعة أمنية ومنطقية للكود (Code Review)، واختباره على مدخلات غير متوقعة قبل اعتماده في بيئة الإنتاج.
+          </div>
+        </div>
+      </article>
+
+      <!-- Track 4 -->
+      <article class="track-card" data-track="track4">
+        <div class="track-top">
+          <div class="track-title-group">
+            <div class="track-num">4</div>
+            <h3>المسار الرابع: انتهاك الخصوصية وحقوق الملكية الفكرية</h3>
+          </div>
+          <span class="risk-tag">خطورة قانونية • امتثال وحوكمة</span>
+        </div>
+        <div class="track-body">
+          <p class="track-desc">
+            قد يعيد النموذج إنتاج فقرات محمية بحقوق النشر حرفياً من بيانات تدريبه، أو يقوم الموظفون بإدخال بيانات عملاء سرية في أدوات عامة، مما يعرض المؤسسة للمساءلة القانونية.
+          </p>
+          <div class="comparison-grid">
+            <div class="box-ai">
+              <div class="box-label">❌ مخرج الذكاء الاصطناعي (قبل المراجعة)</div>
+              <div class="box-content">
+                توليد شعار بصري أو نص تسويقي يتطابق بنسبة 85% مع حملة شهيرة لعلامة تجارية منافسة، أو تلخيص تقرير مالي داخلي يحتوي على أسماء وأرقام هوية عملاء حقيقيين دون تشفير.
+              </div>
+            </div>
+            <div class="box-human">
+              <div class="box-label">✅ التدخل البشري (بعد المراجعة)</div>
+              <div class="box-content">
+                فحص الأصالة عبر أدوات كشف الانتحال والبحث العكسي، وإخفاء الهوية (Anonymization) لجميع البيانات الشخصية الحساسة قبل المعالجة وبعدها لضمان الامتثال لقوانين حماية البيانات.
+              </div>
+            </div>
+          </div>
+          <div class="reviewer-action">
+            <strong>دور المراجع البشري:</strong> التأكد من خلو المخرجات من أي بيانات تعريف شخصية (PII) أو اقتباسات غير مرخصة تنتهك حقوق الملكية الفكرية.
+          </div>
+        </div>
+      </article>
+
+      <!-- Track 5 -->
+      <article class="track-card" data-track="track5">
+        <div class="track-top">
+          <div class="track-title-group">
+            <div class="track-num">5</div>
+            <h3>المسار الخامس: فقدان النبرة الإنسانية والتعاطف</h3>
+          </div>
+          <span class="risk-tag">خطورة على السمعة • تجربة العملاء</span>
+        </div>
+        <div class="track-body">
+          <p class="track-desc">
+            تتفوق الآلة في الصياغة الرسمية المحايدة، لكنها تفشل في المواقف الإنسانية الحساسة (مثل الاعتذار عن خطأ جسيم، أو الرد على عميل غاضب أو متضرر)، حيث تبدو ردودها باردة وآلية.
+          </p>
+          <div class="comparison-grid">
+            <div class="box-ai">
+              <div class="box-label">❌ مخرج الذكاء الاصطناعي (رد آلي بارد)</div>
+              <div class="box-content">
+                "عزيزي العميل، نأسف لتأخر شحنتك الطبية لمدة 4 أيام. تشير سجلات النظام إلى وجود ضغط في المستودعات. يمكنك تتبع الطلب عبر الرابط أدناه. شكراً لتفهمك."
+              </div>
+            </div>
+            <div class="box-human">
+              <div class="box-label">✅ التدخل البشري (تواصل متعاطف وحل عملي)</div>
+              <div class="box-content">
+                "أهلاً أستاذ أحمد، نقدر تماماً أهمية وصول مستلزماتك الطبية في موعدها ونعتذر بصدق عن هذا التأخير غير المقبول. لقد قمنا بترقية شحنتك للتوصيل العاجل اليوم مجاناً، وسيتواصل معك المندوب خلال ساعتين."
+              </div>
+            </div>
+          </div>
+          <div class="reviewer-action">
+            <strong>دور المراجع البشري:</strong> ضبط النبرة العاطفية (Tone of Voice)، وتقديم حلول ملموسة تعكس قيم المؤسسة واحترامها لمشاعر الإنسان وظروفه.
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Interactive Challenge Section -->
+  <section id="challenge">
+    <div class="challenge-section">
+      <div class="section-header" style="margin-bottom: 1.5rem;">
+        <h2>اختبر مهاراتك كمراجع بشري 🕵️‍♂️</h2>
+        <p>اقرأ المخرج التالي الذي ولّده نموذج ذكاء اصطناعي لمدونة طبية، وحدد نوع الخطأ الرئيسي فيه:</p>
+      </div>
+
+      <div class="prompt-box">
+        <strong>النص المُولّد:</strong><br>
+        "أثبتت دراسة منظمة الصحة العالمية المنشورة في مجلة (الطب الحديث) بتاريخ 30 فبراير 2025 أن شرب 5 أكواب من القهوة ليلاً يعالج الأرق المزمن بنسبة 92% دون أي آثار جانبية."
+      </div>
+
+      <div class="options-grid">
+        <button class="option-btn" onclick="checkAnswer(false, 'خطأ! النص لا يحتوي على كود برمجي، بل يحتوي على ادعاءات طبية وتاريخ مستحيل.')">
+          أ) خطأ برمجي ومنطقي في كتابة الخوارزمية.
+        </button>
+        <button class="option-btn" onclick="checkAnswer(true, 'أحسنت! هذا مثال كلاسيكي على (المسار الأول: الهلوسة المعلوماتية)؛ فتاريخ 30 فبراير غير موجود أصلاً، والادعاء الطبي خطير ومُلفّق بالكامل.')">
+          ب) هلوسة معلوماتية وتلفيق تواريخ وحقائق طبية خطيرة (المسار الأول).
+        </button>
+        <button class="option-btn" onclick="checkAnswer(false, 'غير دقيق؛ المشكلة هنا ليست في برودة الأسلوب فقط، بل في خطورة المعلومات الطبية المزيفة.')">
+          ج) فقدان النبرة العاطفية والتعاطف مع القارئ (المسار الخامس).
+        </button>
+      </div>
+
+      <div id="feedback" class="feedback-box"></div>
+    </div>
+  </section>
+
+  <!-- Checklist Section -->
+  <section id="checklist">
+    <div class="section-header">
+      <h2>قائمة التحقق السريعة للمراجع البشري</h2>
+      <p>4 خطوات أساسية يجب تطبيقها قبل نشر أو اعتماد أي مخرج للذكاء الاصطناعي التوليدي</p>
+    </div>
+
+    <div class="checklist-grid">
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div>
+          <h4>تدقيق الحقائق والأرقام</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">لا تثق بأي رابط أو اسم دراسة أو رقم إحصائي إلا بعد فتح المصدر الأصلي والتأكد منه.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div>
+          <h4>مراجعة السياق والأمان</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">تأكد أن النص خالٍ من التحيز الثقافي، وأن الأكواد البرمجية محمية من الثغرات.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div>
+          <h4>حماية الخصوصية</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">احذف أي بيانات شخصية أو أسرار تجارية من المخرجات وتأكد من أصالة المحتوى.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-icon">✓</div>
+        <div>
+          <h4>اللمسة الإنسانية</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">أعد صياغة الجمل المكررة والآلية لتعكس صوتاً بشرياً طبيعياً ومتعاطفاً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      <strong>مرصد HITL للمراجعة البشرية وحوكمة الذكاء الاصطناعي</strong><br>
+      الذكاء الاصطناعي أداة مساعدة قوية، لكن العقل البشري يظل صاحب القرار والمسؤولية.
+    </p>
+  </footer>
+
+  <script>
+    function filterTracks(trackId, btnElement) {
+      // Update active tab
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      // Filter cards
+      const cards = document.querySelectorAll('.track-card');
+      cards.forEach(card => {
+        if (trackId === 'all' || card.getAttribute('data-track') === trackId) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function checkAnswer(isCorrect, message) {
+      const feedback = document.getElementById('feedback');
+      feedback.style.display = 'block';
+      feedback.textContent = message;
+      if (isCorrect) {
+        feedback.style.backgroundColor = '#ecfdf5';
+        feedback.style.color = '#065f46';
+        feedback.style.border = '1px solid #a7f3d0';
+      } else {
+        feedback.style.backgroundColor = '#fef2f2';
+        feedback.style.color = '#991b1b';
+        feedback.style.border = '1px solid #fecaca';
+      }
+    }
+  </script>
+</body>
+</html>
